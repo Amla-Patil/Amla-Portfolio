@@ -1,0 +1,43 @@
+import * as T from 'three'
+const canvas=document.querySelector('#terrain canvas'),turn=document.querySelector('#turn')
+let rot=.45,season=0,render,pick
+let seed=910;function rand(){return(seed=seed*16807%2147483647)/2147483647}
+const trees=[]
+for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++)if(Math.hypot(i,j)<5.25&&Math.abs(i-Math.sin(j))>.6)trees.push({x:i+rand()*.34,z:j+rand()*.4,h:.55+rand()*1.4})
+const palettes=[['#316e4b','#61a56a','#bad168'],['#8e933e','#d4a83b','#3e7351'],['#175455','#257b66','#5b9767'],['#5f837d','#9eb4a0','#d4dfd6']]
+if(canvas.getContext('webgl2')){
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-7,7,6,-6,.1,100)
+ cam.position.set(0,12,17);cam.lookAt(0,.4,0)
+ const group=new T.Group();scene.add(group,new T.HemisphereLight(0xfff9ea,0x80857a,2))
+ const sun=new T.DirectionalLight(0xffe7b2,2.4);sun.position.set(5,11,4);scene.add(sun)
+ const material=c=>new T.MeshStandardMaterial({color:c,flatShading:true})
+ const add=(geo,m,x,y,z)=>{const a=new T.Mesh(geo,m);a.position.set(x,y,z);group.add(a);return a}
+ add(new T.CylinderGeometry(5.7,5.25,1,40),material('#895834'),0,-.56,0)
+ add(new T.CylinderGeometry(5.72,5.74,.22,40),material('#809854'),0,-.1,0)
+ const foliage=palettes[0].map(material),bark=material('#694826'),cone=new T.ConeGeometry(.47,1,8),trunk=new T.CylinderGeometry(.067,.09,.52,6),hits=[]
+ trees.forEach(({x,z,h},i)=>{
+ add(trunk,bark,x,.26,z)
+ for(let j=0;j<3;j++){const o=add(cone,foliage[i%3],x,.34+h*(.32+j*.22),z);o.scale.set(1-j*.19,h*.77,1-j*.19);o.userData.index=i;hits.push(o)}
+ })
+ const ray=new T.Raycaster()
+ pick=(x,y)=>{ray.setFromCamera(new T.Vector2(2*x-1,1-2*y),cam);const hit=ray.intersectObjects(hits,false)[0];if(hit)window.pickTree(hit.object.userData.index%3)}
+ render=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return
+ const s=Math.max(7,5.2*w/h);cam.left=-s;cam.right=s;cam.top=s*h/w;cam.bottom=-cam.top;cam.updateProjectionMatrix()
+ if(canvas.width!==w)renderer.setSize(w,h,false)
+ group.rotation.y=rot;foliage.forEach((m,i)=>m.color.set(palettes[season][i]));renderer.render(scene,cam)}
+}else{
+ const g=canvas.getContext('2d');canvas.width=660;canvas.height=470;let points=[]
+ render=()=>{g.clearRect(0,0,660,470);g.fillStyle='#77513d';g.beginPath();g.ellipse(330,277,272,151,0,0,7);g.fill();g.fillStyle='#94a858';g.beginPath();g.ellipse(330,258,272,148,0,0,7);g.fill()
+ points=trees.map(({x,z,h},i)=>({x:330+46*(x*Math.cos(rot)+z*Math.sin(rot)),y:258+25*(z*Math.cos(rot)-x*Math.sin(rot)),i,h})).sort((a,b)=>a.y-b.y)
+ for(const {x,y,h,i} of points){g.fillStyle='#523622';g.fillRect(x-3,y-22,6,22);g.fillStyle=palettes[season][i%3];g.beginPath();g.moveTo(x,y-h*53);g.lineTo(x-19,y-10);g.lineTo(x+19,y-10);g.fill()}}
+ pick=(x,y)=>{const p=points.findLast(t=>Math.abs(t.x-x*660)<20&&Math.abs(t.y-29-y*470)<34);if(p)window.pickTree(p.i%3)}
+}
+let last=null,distance=0
+canvas.onpointerdown=e=>{last=e.clientX;distance=0;canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{if(last===null)return;distance+=Math.abs(e.clientX-last);rot+=(e.clientX-last)*.012;last=e.clientX;render()}
+canvas.onpointercancel=()=>last=null
+canvas.onpointerup=e=>{last=null;if(distance<5)pick(e.offsetX/canvas.clientWidth,e.offsetY/canvas.clientHeight)}
+turn.onclick=()=>{rot+=.45;render()}
+window.seasonChange=i=>{season=i;render()}
+new ResizeObserver(render).observe(canvas);render()

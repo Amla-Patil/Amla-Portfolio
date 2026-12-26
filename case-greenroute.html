@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="GreenRoute case study: a page from the portfolio of Amla Patil, IT undergraduate in Pune."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2375203b'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23fff1d7' font-family='serif'%3EA%3C/text%3E%3C/svg%3E"><title>GreenRoute case study | The Amlaverse</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/mobile.css"><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/worlds.css"><link rel="stylesheet" href="assets/six.css"></head><body data-page="case-greenroute" class="editorial"><a class="skip" href="#main">Skip to content</a><header class="top"><div class="shell"><nav class="nav" aria-label="Main navigation"><a class="wordmark" href="index.html"><span aria-hidden="true"></span> THE AMLAVERSE</a><div class="quick"><a href="experience.html">Experience</a><a href="resume.html">Résumé</a><a href="contact.html">Contact</a></div><div class="nav-actions"><button class="bare" id="menu" type="button" aria-controls="world-nav" aria-expanded="false">All worlds</button><button class="bare" id="motion" type="button" aria-pressed="false">Motion on</button><a class="hire" href="recruiter.html">Recruiter mode</a></div></nav><nav class="world-nav" id="world-nav" hidden aria-label="Worlds"><a href="worlds/ai.html">AI &amp; Data Science</a><a href="worlds/engineering.html">Software &amp; Full Stack</a><a href="worlds/design.html">UI/UX Design</a><a href="worlds/writing.html">Content Writing</a><a href="worlds/creation.html">Content Creation</a><a href="worlds/video.html">Video Editing</a><a href="worlds/strategy.html">Marketing &amp; Strategy</a><a href="worlds/security.html">Cybersecurity</a><a href="worlds/cloud.html">Cloud Computing &amp; DevOps</a><a href="worlds/dance.html">Bharatanatyam</a><a href="worlds/photo.html">Photography Gallery</a><a href="worlds/achievements.html">Achievements Museum</a><a href="worlds/research.html">Research Corner</a><a href="worlds/experiments.html">Experimental Playground</a><a href="worlds/books.html">Book in Progress</a><a href="worlds/social.html">Social Work</a><a href="worlds/living.html">Sustainable Living</a><a href="worlds/environment.html">Environmental Work</a><a href="worlds/finance.html">Finance &amp; Business</a><a href="worlds/drawings.html">Drawings</a><a href="experience.html">Internships &amp; Work Experience</a></nav></div></header><main class="shell" id="main"><a class="crumb" href="worlds/ai.html">← AI &amp; Data Science</a><article class="case-study content">
+  
+  <h1 style="font-size:clamp(2.1rem,6vw,3rem)">GreenRoute: fixing a solver that behaved like random search</h1>
+  <p class="lede">Case study. The first version of my route optimiser scored about 100% above the best known answer. This is how I found out why, and what I changed.</p>
+
+  <h2>The problem</h2>
+  <p>Small delivery fleets plan routes by distance, but a heavy parcel carried across town burns more fuel than a light one. I wanted a planner that counts load, CO₂ and cost together, and I wanted to build the optimiser myself: a Quantum-behaved particle swarm (QPSO).</p>
+
+  <h2>What I tried first</h2>
+  <p>Each particle held one number per customer, and each number was turned into a vehicle with a modulo. On the standard A-n32-k5 benchmark, that version ended up far from the optimum.</p>
+
+  <h2>Why it failed</h2>
+  <p>A change of 0.001 in one number could send that customer to a different vehicle. Every move of the swarm scrambled the whole plan, so it was effectively random search. I wrote a regression test that pins this behaviour down.</p>
+
+  <h2>What I changed</h2>
+  <p>I replaced it with a cluster-first, route-second design. A particle is now just the centres of the vehicles. Customers go to the nearest centre that still has capacity, heaviest first, and each route is ordered with nearest-neighbour plus 2-opt. Small moves now change only a few customers on the boundaries, so progress is smooth. I added local search on top and kept the old encoding only for comparison.</p>
+
+  <h2>Results</h2>
+  <p>All algorithms get the same budget of evaluations and are scored by the same evaluator. A-n32-k5 has a proven optimum of 784.</p>
+  <div class="tw"><table>
+    <tr><th>Algorithm (A-n32-k5, 8 seeds)</th><th>Distance</th><th>Gap to optimum</th></tr>
+    <tr><td>Cluster QPSO + local search</td><td>785.6</td><td>0.2%</td></tr>
+    <tr><td>OR-Tools (5 s)</td><td>796.0</td><td>1.5%</td></tr>
+    <tr><td>Clarke-Wright savings</td><td>839.0</td><td>7.0%</td></tr>
+    <tr><td>Original random-key QPSO</td><td>1618.4</td><td>106.4%</td></tr>
+  </table></div>
+  <p>On M-n101-k10 (optimum 820), cluster QPSO with local search reached 828.7, which is 1.1% above the optimum. That was ahead of Clarke-Wright (833) and OR-Tools at 10 s (845).</p>
+
+  <h2>What it still gets wrong</h2>
+  <p>On X-n101-k25, with many tight vehicles, Clarke-Wright and OR-Tools both beat it. It is slower: about 30 seconds on the 100-customer instance against 10 for OR-Tools. Three instances do not prove it is better in general, and OR-Tools was given short time limits. Emission factors are modelled assumptions, and road routing has not been tested against a live router.</p>
+
+  <h2>What I would do next</h2>
+  <p>Test on real delivery data, try more instances, and speed up route ordering inside each evaluation.</p>
+</article></main><footer id="contact" class="shell"><div class="footer"><a class="wordmark" href="index.html"><span></span> THE AMLAVERSE</a><div class="footlinks"><a href="contact.html">Contact Amla</a><a href="assets/Amla.vcf" download>Save contact</a><a href="https://github.com/Amla-Patil">GitHub</a><a href="https://linkedin.com/in/amla-patil-">LinkedIn</a><a href="mailto:amlapatil27@gmail.com">Email</a></div></div></footer><script defer src="assets/site.js"></script><script defer src="assets/mobile.js"></script><script src="assets/edition.js" defer></script><script src="assets/worlds.js" defer></script><script defer src="assets/six.js"></script></body></html>

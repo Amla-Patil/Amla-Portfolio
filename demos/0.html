@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project illustration</title><link rel="stylesheet" href="motion.css"><body><script>if(location.search.includes("still"))document.body.className="still"</script><div class="demo">
+    <svg id="map" viewBox="0 0 640 320" role="img" aria-label="Delivery route demo: a dashed nearest-neighbour route and a shorter solid improved route over random stops"></svg>
+    <div class="bar">
+      <button id="again" type="button">New random stops</button>
+      <span class="k b"><i></i>Nearest neighbour: <b id="d1"></b></span>
+      <span class="k"><i></i>After 2-opt: <b id="d2"></b></span>
+    </div>
+    <p class="note">A toy: one vehicle, random stops, distance only. The real GreenRoute planner also handles capacity, load and CO₂.</p>
+  </div>
+  <script src="motion.js"></script></body></html>
